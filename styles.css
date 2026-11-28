@@ -777,31 +777,3 @@ section.plant-records .record-controls { margin: 8px 0; }
 .chart-smoothing-control { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; max-width: 360px; margin: 16px 0 10px; color: var(--teal-dark); font-family: var(--sans); font-size: .78rem; font-weight: 700; }
 .chart-smoothing-control input { grid-column: 1 / -1; width: 100%; margin: 0; min-height: 32px; accent-color: var(--teal-dark); cursor: pointer; }
 .chart-smoothing-control input:focus-visible { outline: 2px solid var(--teal-dark); outline-offset: 3px; }
-
-/* The article supplies the title. Keep the first chart near the top of its frame. */
-.open-tracker-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media screen {
-  .is-embedded:not(.fullscreen-view) .tracker-shell { width: 100%; padding: 0 8px 10px; }
-  .is-embedded:not(.fullscreen-view) .tracker-header { padding: 0; }
-  .is-embedded:not(.fullscreen-view) .tracker-header-copy { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .is-embedded:not(.fullscreen-view) .explorer-toolbar { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-bottom: 8px; padding: 4px 0 8px; }
-  .is-embedded:not(.fullscreen-view) .topic-nav { display: none; }
-  .is-embedded:not(.fullscreen-view) .topic-picker { display: grid; grid-column: 1; grid-row: 1; grid-template-columns: minmax(0, 1fr); max-width: 320px; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--white); box-shadow: none; }
-  .is-embedded:not(.fullscreen-view) .topic-picker label { display: none; }
-  .is-embedded:not(.fullscreen-view) .topic-picker select { width: 100%; min-height: 44px; padding: 7px 38px 7px 12px; border: 0; border-radius: 7px; color: var(--teal-dark); background: var(--white); font: 600 .9rem var(--sans); appearance: none; }
-  .is-embedded:not(.fullscreen-view) .topic-picker .select-shell { position: relative; }
-  .is-embedded:not(.fullscreen-view) .topic-picker .select-shell::after { content: "↓"; position: absolute; right: 12px; top: 50%; color: var(--teal-dark); font-family: var(--sans); pointer-events: none; transform: translateY(-50%); }
-  .is-embedded:not(.fullscreen-view) .topic-panel { padding: 8px 0; border: 0; box-shadow: none; }
-  .is-embedded:not(.fullscreen-view) .panel-lead h2 { margin-bottom: 4px; font-size: clamp(1.22rem, 2.4vw, 1.55rem); }
-  .is-embedded:not(.fullscreen-view) .topic-context { margin-top: 2px; }
-  .is-embedded:not(.fullscreen-view) .topic-context > summary { min-height: 32px; padding: 5px 0; }
-  .is-embedded:not(.fullscreen-view) .charts { margin-top: 8px; }
-}
-@media screen and (min-width: 480px) {
-  .is-embedded:not(.fullscreen-view) #open-tracker { width: auto; padding: 8px 10px; border-color: var(--line); }
-  .is-embedded:not(.fullscreen-view) .open-tracker-label { position: static; width: auto; height: auto; margin: 0; clip-path: none; font-size: .8rem; }
-}
-
-@media screen and (pointer: coarse) {
-  .is-embedded:not(.fullscreen-view) .topic-context > summary { min-height: 44px; padding-block: 11px; }
-}
