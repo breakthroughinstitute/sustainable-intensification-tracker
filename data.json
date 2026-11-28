@@ -17467,6 +17467,11 @@
           {
             "year": 2025,
             "value": 94.0
+          },
+          {
+            "year": 2026,
+            "value": 92,
+            "exportSource": "USDA NASS, June Acreage (https://esmis.nal.usda.gov/sites/default/release-files/795961/acrg0626.txt)"
           }
         ]
       },
@@ -17576,6 +17581,11 @@
           {
             "year": 2025,
             "value": 96.0
+          },
+          {
+            "year": 2026,
+            "value": 95,
+            "exportSource": "USDA NASS, June Acreage (https://esmis.nal.usda.gov/sites/default/release-files/795961/acrg0626.txt)"
           }
         ]
       },
@@ -17685,6 +17695,11 @@
           {
             "year": 2025,
             "value": 97.0
+          },
+          {
+            "year": 2026,
+            "value": 94,
+            "exportSource": "USDA NASS, June Acreage (https://esmis.nal.usda.gov/sites/default/release-files/795961/acrg0626.txt)"
           }
         ]
       }
@@ -19901,7 +19916,10 @@
     },
     "geAdoption": {
       "source": "https://ers.usda.gov/media/5685/genetically-engineered-varieties-of-corn-upland-cotton-and-soybeans-by-state-and-for-the-united-states-2000-25.xlsx",
-      "through": 2025
+      "through": 2026,
+      "nassReleases": {
+        "2026": "https://esmis.nal.usda.gov/sites/default/release-files/795961/acrg0626.txt"
+      }
     },
     "croplandNitrogen": {
       "source": "https://bulks-faostat.fao.org/production/Environment_Cropland_nutrient_budget_E_All_Data_(Normalized).zip",
@@ -19921,5 +19939,5 @@
       ]
     }
   },
-  "sourceCheckDate": "2026-11-27"
+  "sourceCheckDate": "2026-11-28"
 }
