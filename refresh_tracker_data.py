@@ -23,6 +23,7 @@ FAOSTAT_CATALOG = "https://bulks-faostat.fao.org/production/datasets_E.json"
 NOAA = "https://oceanservice.noaa.gov/hazards/hypoxia/"
 NASS = "https://esmis.nal.usda.gov/publication/crop-production"
 NASS_ANNUAL = NASS + "-annual-summary"
+NASS_ACREAGE = "https://esmis.nal.usda.gov/publication/acreage"
 CROPS = {
     "Corn": ("Corn for grain", 56),
     "Cotton": ("Cotton, all", None),
@@ -134,19 +135,67 @@ def ge_observations(sheet):
     raise ValueError(f"US total missing from the GE table in {sheet.title}")
 
 
+def nass_ge_observations(report, year):
+    headings = {
+        "Corn": "Corn Biotechnology Varieties as a Percent of All Corn Planted",
+        "Upland Cotton": "Upland Cotton Biotechnology Varieties as a Percent of Upland Cotton Planted",
+        "Soybeans": "Soybean Biotechnology Varieties as a Percent of All Soybeans Planted",
+    }
+    sections = {}
+    for crop, title in headings.items():
+        match = re.search(r"(?m)^" + re.escape(title) +
+                          r" -\s*States\s+and\s+United States:\s*(\d{4}) and (\d{4}) *$", report)
+        require(match is not None and [int(match[1]), int(match[2])] == [year - 1, year],
+                f"Acreage biotech years did not match for {crop}")
+        sections[crop] = (match.start(), match.end())
+    ends = [first for first, _ in sections.values()] + [len(report)]
+    values = {}
+    for crop, (_, start) in sections.items():
+        table = report[start:min(following for following in ends if following > start)]
+        match = re.search(
+            r"(?m)^ +: +[^:\n]+: +All biotech varieties[^\n]*\n"
+            r"[^\n]*\n +: +(\d{4}) +: +(\d{4}) +: +(\d{4}) +: +(\d{4}) *$"
+            r".*?^United States \.+: +\d+ +\d+ +(\d+) +(\d+) *$",
+            table, re.S | re.M,
+        )
+        require(match is not None and [int(match[i]) for i in range(1, 5)] == [year - 1, year] * 2,
+                f"National biotech estimates did not match the printed columns for {crop}")
+        values[crop] = [int(match[5]), int(match[6])]
+    return values
+
+
 def refresh_ge(data):
     url = download_link(GE, r'/media/[^"]+/genetically-engineered-varieties-of-corn-upland-cotton-and-soybeans[^"]*\.xlsx')
     workbook = load_workbook(io.BytesIO(fetch(url, None)), read_only=True, data_only=True, keep_links=False)
     series = data["practices"]["ge"]
     try:
-        for crop in series:
-            values = ge_observations(workbook[GE_SHEETS[crop["name"]]])
-            crop["values"] = points(values, 2000, crop["values"])
+        values = {crop["name"]: ge_observations(workbook[GE_SHEETS[crop["name"]]]) for crop in series}
     finally:
         workbook.close()
-    endpoints = {crop["values"][-1]["year"] for crop in series}
+    endpoints = {max(rows) for rows in values.values()}
     require(len(endpoints) == 1, "Different end years in national GE crop adoption")
-    return {"source": url.split("?")[0], "through": endpoints.pop()}
+    ers_year = endpoints.pop()
+    acreage = dict(
+        (2000 + int(year), urljoin(NASS_ACREAGE, link))
+        for link, year in re.findall(r'href="(/sites/default/release-files/[^"]+/acrg06(\d\d)\.txt)"',
+                                     fetch(NASS_ACREAGE), re.I)
+    )
+    require(acreage, "No June NASS Acreage text releases found")
+    supplemental = {}
+    for year in sorted(year for year in acreage if year > ers_year):
+        require(year <= CURRENT_YEAR, f"Unexpected NASS survey year {year}")
+        supplement = nass_ge_observations(fetch(acreage[year], "latin-1").replace("\r", ""), year)
+        for name, (prior, value) in supplement.items():
+            require(values[name].get(year - 1) == prior, f"USDA adoption series disagree for {name} in {year - 1}")
+            record(values[name], year, value, 2000, 0, 100)
+        supplemental[year] = acreage[year]
+    for crop in series:
+        crop["values"] = points(values[crop["name"]], 2000, crop["values"])
+        for point in crop["values"]:
+            if point["year"] in supplemental:
+                point["exportSource"] = f"USDA NASS, June Acreage ({supplemental[point['year']]})"
+    return {"source": url.split("?")[0], "through": max([ers_year, *supplemental]),
+            "nassReleases": supplemental}
 
 
 def refresh_nitrogen(data):
