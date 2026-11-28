@@ -119,6 +119,7 @@ const sourceLinks = {
   gbard: '<a href="https://ncses.nsf.gov/pubs/nsf26309/assets/data-tables/tables/nsf26309-tab026.pdf" target="_blank" rel="noopener">NCSES, Federal R&amp;D Funding, Table 26</a>',
   bea: '<a href="https://apps.bea.gov/iTable/?reqid=19&step=3&isuri=1&nipa_table_list=13" target="_blank" rel="noopener">BEA, NIPA Table 1.3.5</a>',
   epaExplorer: '<a href="https://cfpub.epa.gov/ghgdata/inventoryexplorer/" target="_blank" rel="noopener">EPA, Greenhouse Gas Inventory Data Explorer</a>',
+  geAcreage: '<a href="https://esmis.nal.usda.gov/publication/acreage" target="_blank" rel="noopener">USDA NASS, June Acreage</a>',
   ge: '<a href="https://www.ers.usda.gov/data-products/adoption-of-genetically-engineered-crops-in-the-united-states" target="_blank" rel="noopener">USDA ERS, GE crop adoption</a>',
   censusPractices: '<a href="https://www.nass.usda.gov/sites/default/files/publications/agcensus/2022/Full_Report/Volume_1%2C_Chapter_2_US_State_Level/st99_2_041_044.pdf" target="_blank" rel="noopener">NASS tillage (2024)</a>',
   censusLand: '<a href="https://www.nass.usda.gov/sites/default/files/publications/agcensus/2022/Full_Report/Volume_1%2C_Chapter_1_US/st99_1_001_001.pdf" target="_blank" rel="noopener">NASS cropland (2024)</a>',
@@ -959,7 +960,8 @@ const TOPICS = {
         series: DATA.practices.ge,
         summaryMode: "latest", latestYearLabel: true,
         caption: "",
-        source: sourceLinks.ge,
+        source: `${sourceLinks.ge}; ${sourceLinks.geAcreage}`,
+        useSourceLabels: true,
         decimals: 0,
         fullWidth: true
       },
