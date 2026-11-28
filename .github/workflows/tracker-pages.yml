@@ -55,7 +55,7 @@ jobs:
           git add data.json land-nass-2026.csv
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              commit -m 'Refresh tracker data from USDA and NOAA'
+              commit -m 'Refresh tracker data from USDA, FAO, and NOAA'
             git push origin HEAD:gh-pages
           fi
       - name: Package the public tracker

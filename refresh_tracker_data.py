@@ -6,6 +6,7 @@ import io
 import json
 import re
 import time
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from html import unescape
@@ -18,6 +19,7 @@ from openpyxl import load_workbook
 
 ERS = "https://ers.usda.gov/data-products/agricultural-productivity-in-the-united-states"
 GE = "https://ers.usda.gov/data-products/adoption-of-genetically-engineered-crops-in-the-united-states"
+FAOSTAT_CATALOG = "https://bulks-faostat.fao.org/production/datasets_E.json"
 NOAA = "https://oceanservice.noaa.gov/hazards/hypoxia/"
 NASS = "https://esmis.nal.usda.gov/publication/crop-production"
 NASS_ANNUAL = NASS + "-annual-summary"
@@ -147,6 +149,48 @@ def refresh_ge(data):
     return {"source": url.split("?")[0], "through": endpoints.pop()}
 
 
+def refresh_nitrogen(data):
+    catalog = json.loads(fetch(FAOSTAT_CATALOG, "utf-8-sig"))["Datasets"]["Dataset"]
+    dataset = next(item for item in catalog if item["DatasetCode"] == "ESB")
+    url = dataset["FileLocation"]
+    require(url.startswith("https://bulks-faostat.fao.org/production/"), "Unexpected FAOSTAT host")
+    series = {
+        ("Nutrient balance", "Cropland nitrogen per unit area", "kg/ha"): "croplandBalance",
+        ("Nutrient balance", "Cropland nitrogen use efficiency", "%"): "croplandEfficiency",
+        ("Input", "Cropland nitrogen per unit area", "kg/ha"): "inputs",
+        ("Outputs", "Cropland nitrogen per unit area", "kg/ha"): "outputs",
+    }
+    values = {key: {} for key in series.values()}
+    columns = {"Area Code (M49)", "Year", "Item", "Element", "Unit", "Value"}
+    with zipfile.ZipFile(io.BytesIO(fetch(url, None))) as archive:
+        tables = [name for name in archive.namelist() if name.endswith("_(Normalized).csv")]
+        require(len(tables) == 1, "FAOSTAT archive does not contain one normalized data table")
+        with archive.open(tables[0]) as table:
+            reader = csv.DictReader(io.TextIOWrapper(table, encoding="latin-1"))
+            require(columns.issubset(reader.fieldnames or []), "FAOSTAT index headers changed")
+            for row in reader:
+                if row["Area Code (M49)"].strip(" '") != "840":
+                    continue
+                key = series.get((row["Item"], row["Element"], row["Unit"]))
+                if key:
+                    record(values[key], int(row["Year"]), float(row["Value"]), 1961, -500, 500)
+    ends = {key: max(rows, default=0) for key, rows in values.items()}
+    require(len(set(ends.values())) == 1 and ends["croplandBalance"] >= 2023,
+            f"Missing or mismatched FAOSTAT coverage: {ends}")
+    for rows in values.values():
+        points(rows, 1961)
+    balance = values["croplandBalance"]
+    efficiency = values["croplandEfficiency"]
+    for year in balance:
+        inputs, outputs = values["inputs"][year], values["outputs"][year]
+        require(inputs > 0 and abs(inputs - outputs - balance[year]) < 0.001
+                and abs(100 * outputs / inputs - efficiency[year]) < 0.01,
+                f"FAOSTAT inputs and outputs do not reconcile in {year}")
+    for key in ("croplandBalance", "croplandEfficiency"):
+        data["nitrogen"][key] = points(values[key], 1961, data["nitrogen"].get(key))
+    return {"source": url, "through": ends["croplandBalance"]}
+
+
 def refresh_hypoxia(data):
     page = re.sub(r"\s+", " ", unescape(fetch(NOAA)))
     latest_figure = re.findall(r"hypoxia-fig-(20\d\d)\.", page, re.I)
@@ -160,7 +204,7 @@ def refresh_hypoxia(data):
     observations = {p["year"]: p["value"] for p in current}
     for value, year in matches:
         year, value = int(year), float(value.replace(",", ""))
-        require(2000 <= year <= CURRENT_YEAR and 0 < value < 15000, "Unexpected NOAA survey year or area")
+        require(2000 <= year <= CURRENT_YEAR and 0 <= value < 15000, "Unexpected NOAA survey year or area")
         observations[year] = value
     require(str(latest_year) in {year for _, year in matches} and latest_year >= max(p["year"] for p in current),
             "NOAA narrative does not confirm the newest published survey")
@@ -302,7 +346,10 @@ def refreshed_crops(data, root):
                 require(max(values) == final_year, f"{series['name']} yield does not reach {final_year}")
     require(len(area_endpoints) == 1, f"Crop acreage ends in different years: {area_endpoints}")
     out = io.StringIO(newline="")
-    writer = csv.DictWriter(out, [*existing.fieldnames, *([] if "source_url" in existing.fieldnames else ["source_url"])])
+    fields = [*existing.fieldnames]
+    if "source_url" not in fields:
+        fields.append("source_url")
+    writer = csv.DictWriter(out, fields, lineterminator="\n")
     writer.writeheader()
     writer.writerows(rows[key] for key in sorted(rows))
     return {"source": NASS, "through": area_endpoints.pop(), "intensityThrough": final_year,
@@ -317,10 +364,11 @@ def main():
     data = json.loads(data_path.read_text())
     # Validate every source before changing any published file. If a feed fails
     # the workflow, the previous Pages deployment and data remain available.
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=5) as pool:
         checks = {
             "productivity": pool.submit(refresh_productivity, data),
             "geAdoption": pool.submit(refresh_ge, data),
+            "croplandNitrogen": pool.submit(refresh_nitrogen, data),
             "gulfHypoxia": pool.submit(refresh_hypoxia, data),
             "cropProduction": pool.submit(refreshed_crops, data, args.site),
         }
