@@ -19,6 +19,7 @@ const CARD_STATES = new Map();
 const SERIES_VISIBILITY = new Map();
 let selectedMatrixMetric = "greenhouse_gas";
 const IS_EMBEDDED = window.parent !== window;
+const isCompactEmbed = () => IS_EMBEDDED && !document.fullscreenElement;
 document.body.classList.toggle("is-embedded", IS_EMBEDDED);
 document.body.classList.toggle("local-preview", ["127.0.0.1", "localhost"].includes(location.hostname));
 const TEXT_EDITS_STORAGE_KEY = "bti-si-tracker-text-edits-v1";
@@ -102,6 +103,8 @@ const sourceLinks = {
   productivity: '<a href="https://ers.usda.gov/data-products/agricultural-productivity-in-the-united-states" target="_blank" rel="noopener">USDA ERS, Agricultural Productivity in the United States</a>',
   epa: '<a href="https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P101EZHC.TXT" target="_blank" rel="noopener">EPA, Inventory of U.S. Greenhouse Gas Emissions and Sinks: 1990–2023</a>',
   faostatCrops: '<a href="https://www.fao.org/faostat/en/#data/QCL" target="_blank" rel="noopener">FAOSTAT, Crops and livestock products</a>',
+  cropProduction: '<a href="https://esmis.nal.usda.gov/publication/crop-production" target="_blank" rel="noopener">USDA NASS, Crop Production</a>',
+  cropHistory: '<a href="https://esmis.nal.usda.gov/sites/default/release-files/795853/croptr26.pdf" target="_blank" rel="noopener">USDA NASS, Historical Track Records</a>',
   nass: '<a href="https://quickstats.nass.usda.gov/" target="_blank" rel="noopener">USDA NASS Quick Stats</a>',
   nassCotton: '<a href="https://release.nass.usda.gov/reports/croptr25.pdf" target="_blank" rel="noopener">USDA NASS, historical all-cotton area and yields, pp. 53–54</a>',
   nitrogen: '<a href="https://www.fao.org/faostat/en/#data/ESB" target="_blank" rel="noopener">FAOSTAT, Cropland nutrient balance</a>',
@@ -116,6 +119,7 @@ const sourceLinks = {
   gbard: '<a href="https://ncses.nsf.gov/pubs/nsf26309/assets/data-tables/tables/nsf26309-tab026.pdf" target="_blank" rel="noopener">NCSES, Federal R&amp;D Funding, Table 26</a>',
   bea: '<a href="https://apps.bea.gov/iTable/?reqid=19&step=3&isuri=1&nipa_table_list=13" target="_blank" rel="noopener">BEA, NIPA Table 1.3.5</a>',
   epaExplorer: '<a href="https://cfpub.epa.gov/ghgdata/inventoryexplorer/" target="_blank" rel="noopener">EPA, Greenhouse Gas Inventory Data Explorer</a>',
+  geAcreage: '<a href="https://esmis.nal.usda.gov/publication/acreage" target="_blank" rel="noopener">USDA NASS, June Acreage</a>',
   ge: '<a href="https://www.ers.usda.gov/data-products/adoption-of-genetically-engineered-crops-in-the-united-states" target="_blank" rel="noopener">USDA ERS, GE crop adoption</a>',
   censusPractices: '<a href="https://www.nass.usda.gov/sites/default/files/publications/agcensus/2022/Full_Report/Volume_1%2C_Chapter_2_US_State_Level/st99_2_041_044.pdf" target="_blank" rel="noopener">NASS tillage (2024)</a>',
   censusLand: '<a href="https://www.nass.usda.gov/sites/default/files/publications/agcensus/2022/Full_Report/Volume_1%2C_Chapter_1_US/st99_1_001_001.pdf" target="_blank" rel="noopener">NASS cropland (2024)</a>',
@@ -126,12 +130,10 @@ const sourceLinks = {
   irrigationMethods: '<a href="https://www.ers.usda.gov/data-products/chart-gallery/102972" target="_blank" rel="noopener">ERS (2022)</a>; <a href="https://www.ers.usda.gov/data-products/chart-gallery/113643" target="_blank" rel="noopener">ERS (2026)</a>',
   irrigationSensing: '<a href="https://www.nass.usda.gov/AgCensus/archive/census_parts/2012-2013-farm-and-ranch-irrigation-survey/index.html" target="_blank" rel="noopener">NASS 2013 survey (2014)</a>; <a href="https://www.nass.usda.gov/sites/default/files/publications/agcensus/2017/Online_Resources/Farm_and_Ranch_Irrigation_Survey/fris_1_0023_0023.pdf" target="_blank" rel="noopener">NASS 2018 survey (2019)</a>; <a href="https://www.nass.usda.gov/sites/default/files/publications/agcensus/2022/Online_Resources/Farm_and_Ranch_Irrigation_Survey/fris_1_025_025.pdf" target="_blank" rel="noopener">NASS 2023 survey (2024)</a>',
   hypoxiaGoal: '<a href="https://www.epa.gov/ms-htf/hypoxia-task-force-action-plans-and-goal-framework" target="_blank" rel="noopener">EPA Hypoxia Task Force (2015)</a>',
-  hypoxia: '<a href="https://cfpub.epa.gov/roe/indicator.cfm?i=41" target="_blank" rel="noopener">EPA (2023)</a>; <a href="https://oceanservice.noaa.gov/hazards/hypoxia/" target="_blank" rel="noopener">NOAA (accessed 2026)</a>',
+  hypoxia: '<a href="https://cfpub.epa.gov/roe/indicator.cfm?i=41" target="_blank" rel="noopener">EPA (2023)</a>; <a href="https://oceanservice.noaa.gov/hazards/hypoxia/" target="_blank" rel="noopener">NOAA National Ocean Service</a>',
   aquifer: '<a href="https://ne.water.usgs.gov/projects/HPA/summary_statistics.html" target="_blank" rel="noopener">USGS</a>'
 };
 
-const NITROGEN_BALANCE = [[1961,14.3557],[1962,16.9587],[1963,17.8207],[1964,20.619],[1965,21.8806],[1966,26.1029],[1967,28.2792],[1968,28.262],[1969,29.234],[1970,33.4466],[1971,30.3379],[1972,32.1923],[1973,35.736],[1974,37.0302],[1975,39.1277],[1976,40.1395],[1977,37.2161],[1978,39.8402],[1979,40.1523],[1980,46.097],[1981,36.8201],[1982,30.7198],[1983,45.5248],[1984,39.8417],[1985,32.9672],[1986,35.2875],[1987,37.8188],[1988,44.9909],[1989,41.1742],[1990,38.8165],[1991,39.8435],[1992,34.5124],[1993,46.1035],[1994,35.7108],[1995,44.3575],[1996,40.9525],[1997,40.3299],[1998,41.2813],[1999,42.1832],[2000,38.6917],[2001,40.4615],[2002,44.8535],[2003,45.0595],[2004,37.5236],[2005,38.2364],[2006,46.7923],[2007,37.8441],[2008,36.3859],[2009,37.9961],[2010,41.3641],[2011,46.4375],[2012,48.2871],[2013,41.3151],[2014,37.9233],[2015,38.6909],[2016,30.761],[2017,37.228],[2018,37.39],[2019,39.1247],[2020,38.6694],[2021,34.764],[2022,41.6844],[2023,35.6041]].map(([year,value]) => ({year,value}));
-const NITROGEN_EFFICIENCY = [[1961,62.9419],[1962,59.349],[1963,59.0937],[1964,54.8222],[1965,56.1973],[1966,51.7154],[1967,51.5653],[1968,52.0228],[1969,50.2056],[1970,45.6995],[1971,51.6488],[1972,50.5968],[1973,50.1329],[1974,45.5242],[1975,48.3975],[1976,46.925],[1977,52.2043],[1978,50.574],[1979,53.8191],[1980,46.6345],[1981,56.4154],[1982,61.3733],[1983,43.0903],[1984,52.9423],[1985,59.655],[1986,55.5743],[1987,53.3692],[1988,43.4369],[1989,50.8952],[1990,54.2878],[1991,52.5884],[1992,59.7827],[1993,47.9092],[1994,60.8284],[1995,51.1979],[1996,56.5338],[1997,58.4471],[1998,58.3243],[1999,57.3055],[2000,59.9829],[2001,58.8163],[2002,54.7947],[2003,55.9905],[2004,64.2565],[2005,63.4375],[2006,58.2335],[2007,63.9481],[2008,65.4035],[2009,66.0035],[2010,64.1357],[2011,60.2864],[2012,59.0989],[2013,65.1015],[2014,68.8151],[2015,68.0687],[2016,75.0111],[2017,70.2531],[2018,70.2771],[2019,67.0521],[2020,69.1562],[2021,72.3868],[2022,67.2134],[2023,71.4314]].map(([year,value]) => ({year,value}));
 
 const pct = value => `${value >= 0 ? "+" : "−"}${Math.abs(value).toFixed(1)}%`;
 const change = values => (values.at(-1).value / values[0].value - 1) * 100;
@@ -592,14 +594,16 @@ function rdProductivityChart() {
   const rates = [0.02, 0.79, 3.67, 1.68, 2.20, 0.48, 4.36, 2.23, 1.47, 0.34, 0.51, 3.19];
   const economic = rates.map((value, i) => ({ year: boundaries[i+1], startYear: boundaries[i], periodLabel: `${boundaries[i]}–${boundaries[i+1]}`, value,
     source: 'Published USDA ERS economic-period annual growth rate, June 2026.' }));
-  const decades = [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020, 2023];
+  const latestYear = tfp.values.at(-1).year;
+  const decades = tfp.values.map(point => point.year).filter(year => year % 10 === 0);
+  if (latestYear > decades.at(-1)) decades.push(latestYear);
   const decadal = decades.slice(1).map((end, i) => ({ year: end, startYear: decades[i], periodLabel: `${decades[i]}–${end}`,
     value: 100 * Math.expm1(Math.log(values.get(end) / values.get(decades[i])) / (end - decades[i])),
     source: `Compound annual growth over ${decades[i]}–${end}, calculated from USDA ERS national TFP indices.${end - decades[i] < 10 ? ' Partial decade.' : ''}` }));
   const common = { yLabel: 'Percent per year', tooltipUnit: '% per year', tickSuffix: '%', decimals: 2,
     hideLegendValues: true, hideLabelYears: true, showChangeYears: false, useSourceLabels: true, sourceDetails: false };
   const periodBars = { ...common, hideTooltipSource: true, type: 'period-bars', hideSeriesLabels: true, yMin: 0, yMax: 5, yTicks: [0, 1, 2, 3, 4, 5] };
-  const source = '<a href="https://ers.usda.gov/data-products/agricultural-productivity-in-the-united-states" target="_blank" rel="noopener">USDA ERS (2026)</a>';
+  const source = sourceLinks.productivity;
   return { title: 'Agricultural productivity growth', fullWidth: true, viewLabel: 'Choose growth measure', views: [
     configureTFPTrend({ ...common, id: 'tfp-trend', label: 'Smoothed trend', smoothingWindow: true, hideSeriesLabels: true, source }, 15),
     { ...periodBars, id: 'tfp-economic', label: 'Economic periods', subtitle: 'Average annual growth in total factor productivity by ERS economic period',
@@ -608,7 +612,7 @@ function rdProductivityChart() {
       source: '<a href="https://ers.usda.gov/data-products/agricultural-productivity-in-the-united-states/productivity-growth-in-us-agriculture" target="_blank" rel="noopener">USDA ERS (2026)</a>' },
     { ...periodBars, id: 'tfp-decades', label: 'Decades', subtitle: 'Average annual growth in total factor productivity by decade',
       series: [{ name: 'TFP growth', values: decadal }],
-      caption: 'Compound annual growth calculated from ERS indices. The last period (2020–2023) is a partial decade.', source }
+      caption: `Compound annual growth calculated from ERS indices.${latestYear % 10 ? ` The last period (${decades.at(-2)}–${latestYear}) is a partial decade.` : ''}`, source }
   ] };
 }
 
@@ -710,35 +714,49 @@ const TOPICS = {
     happened: 'Broilers need much less feed per pound of live weight than in the early industry, while reaching heavier weights at younger ages. U.S. piglets saved per litter rose from 8.94 in 2004 to 11.79 in 2025. Dairy technology adoption and the scale of production have also changed. Environmental impacts per unit often fell, but the study comparisons below have different periods and boundaries, and do not show that every total impact declined.',
     charts: livestockCharts()
   }),
-  overview: () => ({
-    title: "Output is decoupling from resource use and impacts",
-    intro: "",
-    why: "U.S. agriculture covers about 40 percent of the country's land and accounts for approximately 80 percent of its consumptive water use. At this scale, changes in resource use and emissions have broad consequences. Comparing output with these pressures shows whether more production also brings proportionate increases in environmental impact.",
-    happened: "From 1990 to each series' latest year (2023, except water withdrawals, which end in 2015), farm output rose 53.9 percent and total factor productivity rose 42.7 percent. Direct agricultural greenhouse-gas emissions rose 8.0 percent, while land use fell 8.3 percent and water withdrawals fell 11.9 percent. Output therefore grew faster than direct emissions, while the land and water measures declined as production grew. These selected indicators show decoupling on these measures; they do not show that every environmental pressure fell.",
-    charts: [
-      {
+  overview: () => {
+    const series = [
+      { name: "Farm output", values: DATA.overview.output },
+      { name: "Total factor productivity", values: DATA.overview.tfp },
+      { name: "Direct GHG emissions", values: indexToBase(DATA.overview.ghg, 1990, "million metric tons CO2e") },
+      { name: "Water withdrawals", values: indexToBase(DATA.water.total, 1990, "billion gallons per day") },
+      { name: "Land use", values: DATA.overview.land || [] }
+    ].filter(item => item.values.length);
+    const latest = name => series.find(item => item.name === name).values.at(-1);
+    const trend = point => point.value > 100 ? "rose" : point.value < 100 ? "fell" : "held steady";
+    const quantifiedTrend = point => point.value === 100 ? trend(point) : `${trend(point)} ${format(Math.abs(point.value - 100), 0)}%`;
+    const output = latest("Farm output");
+    const emissions = latest("Direct GHG emissions");
+    const land = latest("Land use");
+    const water = latest("Water withdrawals");
+    const pressures = [emissions, land, water];
+    const improved = pressures.every(point => point.value < DATA.overview.output.find(item => item.year === point.year)?.value);
+    const landAndWater = trend(land) === trend(water)
+      ? `land use and water withdrawals both ${trend(land)}`
+      : `land use ${trend(land)} and water withdrawals ${trend(water)}`;
+    const extrema = series.flatMap(item => item.values.map(point => point.value));
+    const yMin = Math.min(80, Math.floor(Math.min(...extrema) / 20) * 20);
+    const yMax = Math.max(160, Math.ceil(Math.max(...extrema) / 20) * 20);
+    return {
+      title: "Farms are producing more with fewer resources and less environmental impact",
+      why: "Agriculture covers about 40% of U.S. land and historically accounted for about 80% of U.S. consumptive water use. That footprint owes much to the scale of U.S. production. In 2023, only China and India produced more agricultural output than the United States. U.S. farmers produced more than twice as much as they did in 1970. Without the efficiency gains of the past several decades, U.S. agriculture’s impacts would be far larger.",
+      happened: `${improved ? "Across the measures shown, resource use and environmental impacts per unit of production have fallen, a trend known as <em>sustainable intensification</em>. " : ""}Since 1990, farm output ${quantifiedTrend(output)} through ${output.year}, while direct greenhouse gas emissions ${quantifiedTrend(emissions)} through ${emissions.year}. Over the periods shown, ${landAndWater}. ${improved ? "Some impacts declined in absolute terms. Where impacts rose, production grew much faster." : ""}`,
+      charts: [{
         title: "Agricultural output, inputs, and impacts",
         labelLeaders: ["Water withdrawals"],
         sourceDetails: false,
+        compactHeight: true,
         yLabel: "Index (1990 = 100)",
         tooltipUnit: "",
-        // Overview-only axis range and hover target size.
-        yMin: 80,
-        yMax: 160,
-        yTicks: [80, 100, 120, 140, 160],
+        yMin, yMax,
+        yTicks: Array.from({ length: (yMax - yMin) / 20 + 1 }, (_, i) => yMin + 20 * i),
         pointRadius: 6,
-        series: [
-          { name: "Farm output", values: DATA.overview.output },
-          { name: "Total factor productivity", values: DATA.overview.tfp },
-          { name: "Direct GHG emissions", values: indexToBase(DATA.overview.ghg, 1990, "million metric tons CO2e") },
-          { name: "Water withdrawals", values: indexToBase(DATA.water.total, 1990, "billion gallons per day") },
-          { name: "Land use", values: DATA.overview.land || [] }
-        ].filter(series => series.values.length),
+        series,
         source: `${sourceLinks.productivity}; ${sourceLinks.epa}; ${sourceLinks.water}`,
         decimals: 0
-      }
-    ]
-  }),
+      }]
+    };
+  },
   land: () => ({
     title: "Rising yields have slowed cropland expansion",
     intro: "",
@@ -752,9 +770,9 @@ const TOPICS = {
         subtitle: "",
         yLabel: "Harvested hectares per metric ton",
         tooltipUnit: "harvested hectares per metric ton",
-        caption: "Harvested land per unit of crop output; cotton measures lint and corn measures grain. 2023–2025 estimates may be revised.",
+        caption: "Harvested land per unit of crop output. Cotton measures lint and corn measures grain. Recent estimates may be revised.",
         series: DATA.land.intensity.filter(d => d.name !== "Rice"),
-        source: `<a href="https://esmis.nal.usda.gov/sites/default/release-files/795853/croptr26.pdf" target="_blank" rel="noopener">USDA NASS</a>; <a href="https://esmis.nal.usda.gov/sites/default/release-files/796123/crop1026.pdf" target="_blank" rel="noopener">USDA NASS (2026)</a>.<p>Author's calculations use harvested area divided by production. Corn, soybeans and wheat convert bushels to metric tons using 56, 60 and 60 pounds per bushel, respectively. Cotton uses published lint yield; 2025 values use the October 2026 NASS update. Planted and harvested area include all cotton. 2023–2025 estimates may be revised. <a href="land-nass-2026.csv" download>Download the underlying data (CSV)</a>.</p>`,
+        source: `${sourceLinks.cropHistory}; ${sourceLinks.cropProduction}.<p>The calculation divides harvested area by crop production. Bushels are converted at 56 pounds for corn and 60 for soybeans and wheat. Cotton uses published lint yield. <a href="land-nass-2026.csv" download>Download the underlying data (CSV)</a>.</p>`,
         decimals: 2
       },
       {
@@ -764,58 +782,62 @@ const TOPICS = {
         subtitle: "",
         yLabel: "Million acres",
         tooltipUnit: "million acres",
-        caption: "Corn is planted area for all purposes; cotton includes all cotton. The 2026 figures are preliminary; 2023–2025 may also be revised.",
+        caption: "Corn is planted area for all purposes. Cotton includes all cotton. The newest figures may be preliminary, and recent estimates may be revised.",
         series: DATA.land.area,
-        source: `<a href="https://esmis.nal.usda.gov/sites/default/release-files/795853/croptr26.pdf" target="_blank" rel="noopener">USDA NASS</a>; <a href="https://esmis.nal.usda.gov/sites/default/release-files/796123/crop1026.pdf" target="_blank" rel="noopener">USDA NASS (2026)</a>.<p>Planted acreage for all purposes; the October update supplies revised 2025 and preliminary 2026 estimates. 2023–2026 estimates may be revised. <a href="land-nass-2026.csv" download>Download the underlying data (CSV)</a>.</p>`,
+        source: `${sourceLinks.cropHistory}; ${sourceLinks.cropProduction}.<p>NASS revises planted acreage estimates as more survey information becomes available. <a href="land-nass-2026.csv" download>Download the underlying data (CSV)</a>.</p>`,
         decimals: 0
       }
     ]
   }),
-  nitrogen: () => ({
-    title: "Nitrogen efficiency improved, but Gulf hypoxia persists",
-    intro: "",
-    why: "Nitrogen not taken up by crops can contribute to nitrous oxide emissions, drinking-water contamination, and algal blooms. In the Gulf, nutrient-fueled blooms can drain oxygen from bottom waters, creating a summer dead zone where aquatic life struggles to survive. Higher nitrogen-use efficiency and lower nitrogen surpluses reduce these losses without reducing production.",
-    happened: "Nitrogen surplus—the nitrogen added to cropland but not removed in crops—rose sharply through the 1970s before plateauing. Nitrogen-use efficiency reached 71 percent in 2023. The Gulf dead zone varies widely from year to year; its 2022–26 five-survey average was 3,754 square miles, above the Task Force's goal of less than about 1,930 square miles. Nitrogen loading is the strongest single predictor of the surveyed area, while phosphorus, river flow, and weather also matter.",
-    charts: [
-      {
-        title: "Cropland nitrogen surplus",
-        xTicks: [1970, 1980, 1990, 2000, 2010, 2020], hideSeriesLabels: true,
-        subtitle: "N inputs minus N removed in crops",
-        yLabel: "Kilograms N per hectare",
-        tooltipUnit: "kilograms N per hectare",
-        series: single("Nitrogen surplus", NITROGEN_BALANCE),
-        source: sourceLinks.nitrogen,
-        decimals: 1
-      },
-      {
-        title: "Nitrogen-use efficiency",
-        xTicks: [1970, 1980, 1990, 2000, 2010, 2020], hideSeriesLabels: true,
-        subtitle: "Share of nitrogen inputs removed in crops",
-        yLabel: "Percent",
-        tooltipUnit: "%",
-        series: single("Nitrogen-use efficiency", NITROGEN_EFFICIENCY),
-        source: sourceLinks.nitrogen,
-        decimals: 1
-      },
-      {
-        title: "Gulf dead zone area",
-        hideSeriesLabels: true, hideLegendValues: true,
-        subtitle: "Mid-summer area with bottom-water oxygen below 2 mg/L",
-        yLabel: "Square miles",
-        tooltipUnit: "square miles",
-        type: "bar",
-        series: single("Measured area", DATA.nitrogen.hypoxia),
-        rollingSeries: { name: "Last five surveyed summers", calculation: "Mean of the five most recent surveyed summers", values: DATA.nitrogen.hypoxia_average },
-        goalValue: 5000 / 2.589988110336,
-        summaryMode: "latest",
-        fullWidth: true,
-        caption: "",
-        goalLabel: "EPA 2035 Goal",
-        source: `${sourceLinks.hypoxia}; ${sourceLinks.hypoxiaGoal}`, useSourceLabels: true, sourceDetails: false,
-        decimals: 0
-      }
-    ]
-  }),
+  nitrogen: () => {
+    const average = DATA.nitrogen.hypoxia_average.at(-1);
+    const hypoxiaGoal = 5000 / 2.589988110336;
+    return {
+      title: "Nitrogen efficiency improved, but Gulf hypoxia persists",
+      intro: "",
+      why: "Nitrogen helps crops grow. But surplus nitrogen can contaminate drinking water, escape into the atmosphere as nitrous oxide, or wash into rivers. In the Gulf, nitrogen and other nutrients feed algae. As the algae decompose, they use up the oxygen that fish and other aquatic life need, creating a dead zone.",
+      happened: `Nitrogen surplus, the nitrogen added to cropland and left over after harvest, rose sharply through the 1970s before plateauing. Nitrogen-use efficiency, the share of nitrogen removed in crops, first exceeded 70% in 2016. The Gulf dead zone varies from year to year. The five-survey average through ${average.year} was ${format(average.value, 0)} square miles, ${average.value >= hypoxiaGoal ? "above" : "below"} the EPA goal of about 1,930 square miles.`,
+      charts: [
+        {
+          title: "Cropland nitrogen surplus",
+          xTicks: [1970, 1980, 1990, 2000, 2010, 2020], hideSeriesLabels: true,
+          subtitle: "N inputs minus N removed in crops",
+          yLabel: "Kilograms N per hectare",
+          tooltipUnit: "kilograms N per hectare",
+          series: single("Nitrogen surplus", DATA.nitrogen.croplandBalance),
+          source: sourceLinks.nitrogen,
+          decimals: 1
+        },
+        {
+          title: "Nitrogen-use efficiency",
+          xTicks: [1970, 1980, 1990, 2000, 2010, 2020], hideSeriesLabels: true,
+          subtitle: "Share of nitrogen inputs removed in crops",
+          yLabel: "Percent",
+          tooltipUnit: "%",
+          series: single("Nitrogen-use efficiency", DATA.nitrogen.croplandEfficiency),
+          source: sourceLinks.nitrogen,
+          decimals: 1
+        },
+        {
+          title: "Gulf dead zone area",
+          hideSeriesLabels: true, hideLegendValues: true,
+          subtitle: "Mid-summer area with bottom-water oxygen below 2 mg/L",
+          yLabel: "Square miles",
+          tooltipUnit: "square miles",
+          type: "bar",
+          series: single("Measured area", DATA.nitrogen.hypoxia),
+          rollingSeries: { name: "Last five surveyed summers", calculation: "Mean of the five most recent surveyed summers", values: DATA.nitrogen.hypoxia_average },
+          goalValue: hypoxiaGoal,
+          summaryMode: "latest",
+          fullWidth: true,
+          caption: "",
+          goalLabel: "EPA 2035 Goal",
+          source: `${sourceLinks.hypoxia}; ${sourceLinks.hypoxiaGoal}`, useSourceLabels: true, sourceDetails: false,
+          decimals: 0
+        }
+      ]
+    };
+  },
   water: () => ({
     title: "Water intensity improved while a major aquifer declined",
     intro: "",
@@ -943,7 +965,8 @@ const TOPICS = {
         series: DATA.practices.ge,
         summaryMode: "latest", latestYearLabel: true,
         caption: "",
-        source: sourceLinks.ge,
+        source: `${sourceLinks.ge}; ${sourceLinks.geAcreage}`,
+        useSourceLabels: true,
         decimals: 0,
         fullWidth: true
       },
@@ -1093,7 +1116,7 @@ function renderTopic(id) {
     ["happened", "What happened?", topic.happened]
   ].filter(([, , text]) => text?.trim());
   const commentaryMarkup = commentary.length
-    ? `<details class="topic-context" ${mobileLayout.matches ? "" : "open"}><summary>Context</summary><div class="commentary-grid ${commentary.length === 1 ? "single" : ""}">${commentary.map(([key, title, text]) => `<section><h3 data-editable-key="topic:${id}:${key}:title">${title}</h3><p data-editable-key="topic:${id}:${key}:body">${text}</p></section>`).join("")}</div></details>`
+    ? `<details class="topic-context"><summary>About this trend</summary><div class="commentary-grid ${commentary.length === 1 ? "single" : ""}">${commentary.map(([key, title, text]) => `<section><h3 data-editable-key="topic:${id}:${key}:title">${title}</h3><p data-editable-key="topic:${id}:${key}:body">${text}</p></section>`).join("")}</div></details>`
     : "";
   panel.innerHTML = `<div class="panel-lead"><div><h2 data-editable-key="topic:${id}:title">${topic.title}</h2>${intro}</div></div>
     ${commentaryMarkup}
@@ -1390,9 +1413,9 @@ function chartDownloadSources(chart) {
   if (ACTIVE_TOPIC === 'overview') return { ...chart, series: chart.series.map(series => ({ ...series, exportSource: sources[series.name] })) };
   if (ACTIVE_TOPIC === 'land' && /Land-use intensity|Planted area/.test(title)) {
     return { ...chart, series: chart.series.map(series => ({ ...series, values: series.values.map(point => ({ ...point,
-      exportSource: point.year >= 2025
+      exportSource: point.exportSource || (point.year >= 2025
         ? 'USDA NASS, Crop Production (https://esmis.nal.usda.gov/sites/default/release-files/796123/crop1026.pdf)'
-        : 'USDA NASS, Historical Track Records (https://esmis.nal.usda.gov/sites/default/release-files/795853/croptr26.pdf)'
+        : 'USDA NASS, Historical Track Records (https://esmis.nal.usda.gov/sites/default/release-files/795853/croptr26.pdf)')
     })) })) };
   }
   return chart;
@@ -1403,13 +1426,13 @@ function chartDownloadMetadata(chart) {
   const title = chart.title || '';
   const metadata = chart.sourceSuffix ? { exportCaveat: chart.sourceSuffix.replace(/^[.,\s]+/, '') } : {};
   if (ACTIVE_TOPIC === 'rd' && /2024 dollars/.test(chart.yLabel || '')) metadata.exportCalculation = '2024 dollars using NIH/BEA BRDPI; published ERS history retains its original deflator vintage';
-  if (/Agricultural output, inputs, and impacts/.test(title)) Object.assign(metadata, {
+  if (ACTIVE_TOPIC === 'overview') Object.assign(metadata, {
     exportIndexed: true, exportBaselineYear: 1990,
     exportCalculation: 'Index = 100 × value / 1990 value'
   });
   if (/Land-use intensity/.test(title)) Object.assign(metadata, {
     exportCalculation: 'Harvested hectares / production in metric tons (inverse yield); corn, soybeans, wheat: 56, 60, 60 lb/bushel; cotton: lint',
-    exportCaveat: '2023–2025 estimates may be revised.'
+    exportCaveat: 'USDA may revise recent estimates.'
   });
   if (/Water-withdrawal intensity/.test(title)) Object.assign(metadata, {
     exportIndexed: true, exportBaselineYear: 1960,
@@ -1999,9 +2022,14 @@ function drawBarChart(container, chart) {
   renderSeriesSummary(container.parentElement.querySelector(":scope > .series-summary"), chart);
 }
 
+function lineChartHeight(width, chart) {
+  if (chart.compactHeight && isCompactEmbed()) return width < 380 ? 235 : 270;
+  return width < 380 ? 280 : 320;
+}
+
 function drawLineChart(container, chart) {
   const width = Math.max(240, Math.round(container.getBoundingClientRect().width || 720));
-  const height = width < 380 ? 280 : 320;
+  const height = lineChartHeight(width, chart);
   const labelPlan = directLabelPlan(chart, width);
   const margin = { top: 18, right: labelPlan.enabled ? labelPlan.right : chart.dualAxis ? (width < 380 ? 48 : 64) : chart.series.length > 1 ? 24 : 16, bottom: 34, left: width < 380 ? 52 : 64 };
   const all = chart.series.flatMap(s => s.values);
@@ -2472,7 +2500,7 @@ function updateToolbarSize() {
 function positionExplorerActions() {
   const actions = document.querySelector(".explorer-actions");
   const toolbar = document.querySelector(".explorer-toolbar");
-  const inToolbar = mobileLayout.matches || document.body.classList.contains("focus-view");
+  const inToolbar = mobileLayout.matches || isCompactEmbed() || document.body.classList.contains("focus-view");
   const target = inToolbar ? toolbar : document.querySelector(".tracker-header");
   if (actions.parentElement !== target) {
     if (inToolbar) target.prepend(actions);
@@ -2499,7 +2527,11 @@ function updateFullscreenControls() {
   fullscreenButton.querySelector(".fullscreen-label").textContent = expanded ? "Exit full screen" : "Full screen";
   fullscreenButton.title = expanded ? "Exit full screen" : "Full screen";
   document.body.classList.toggle("fullscreen-view", !!document.fullscreenElement);
-  lastSentHeight = 0; updateToolbarSize(); sendHeight();
+  lastSentHeight = 0;
+  panel.querySelectorAll("[data-chart]").forEach(container => {
+    if (container.chartConfig?.compactHeight) drawChart(container, container.chartConfig);
+  });
+  updateToolbarSize(); sendHeight();
 }
 document.addEventListener("fullscreenchange", updateFullscreenControls);
 document.addEventListener("keydown", event => {
@@ -2509,7 +2541,6 @@ document.querySelector("#open-tracker").addEventListener("click", event => { eve
 window.addEventListener("hashchange", () => { if (DATA && TOPICS[location.hash.slice(1)] && ACTIVE_TOPIC !== location.hash.slice(1)) renderTopic(location.hash.slice(1)); });
 window.addEventListener("scroll", () => { hideTooltip(); if (matrixAnchor && !matrixPinned) closeMatrixPopover(); }, { passive: true });
 mobileLayout.addEventListener("change", () => {
-  panel.querySelector(".topic-context")?.toggleAttribute("open", !mobileLayout.matches);
   selectMobileChart(MOBILE_CHART, false); updateToolbarSize();
 });
 let resizeTimer;
@@ -2521,7 +2552,7 @@ const chartResizeObserver = new ResizeObserver(() => {
       if (!container.chartConfig || !container.getBoundingClientRect().width) return;
       const width = Math.max(240, Math.round(container.getBoundingClientRect().width));
       const svgWidth = container.querySelector("svg")?.viewBox.baseVal.width;
-      if (Math.abs(width - svgWidth) > 2) {
+      if (Math.abs(width - svgWidth) > 2 || (container.chartConfig.compactHeight && container.querySelector("svg")?.viewBox.baseVal.height !== lineChartHeight(width, container.chartConfig))) {
         const comparison = container.parentElement.querySelector(".chart-compare");
         const state = comparison ? { open: comparison.querySelector("details").open, series: comparison.querySelector(".compare-series").value, from: comparison.querySelector(".compare-from").value, to: comparison.querySelector(".compare-to").value, focus: ["compare-series", "compare-from", "compare-to", "compare-clear"].find(name => comparison.contains(document.activeElement) && document.activeElement.classList.contains(name)) } : null;
         const methodsOpen = container.parentElement.querySelector(".chart-methods")?.open;

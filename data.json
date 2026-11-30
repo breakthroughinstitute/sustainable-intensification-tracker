@@ -954,7 +954,8 @@
           },
           {
             "year": 2025,
-            "value": 0.085416
+            "value": 0.085416,
+            "exportSource": "USDA NASS (https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt)"
           }
         ]
       },
@@ -1219,7 +1220,8 @@
           },
           {
             "year": 2025,
-            "value": 1.047159
+            "value": 1.047159,
+            "exportSource": "USDA NASS (https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt)"
           }
         ]
       },
@@ -1717,7 +1719,8 @@
           },
           {
             "year": 2025,
-            "value": 0.280629
+            "value": 0.280629,
+            "exportSource": "USDA NASS (https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt)"
           }
         ]
       },
@@ -1982,7 +1985,8 @@
           },
           {
             "year": 2025,
-            "value": 0.279164
+            "value": 0.279164,
+            "exportSource": "USDA NASS (https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt)"
           }
         ]
       }
@@ -2249,12 +2253,14 @@
           },
           {
             "year": 2025,
-            "value": 98.713
+            "value": 98.713,
+            "exportSource": "USDA NASS (https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt)"
           },
           {
             "year": 2026,
             "value": 96.777,
-            "approximate": true
+            "approximate": true,
+            "exportSource": "USDA NASS (https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt)"
           }
         ]
       },
@@ -2519,12 +2525,14 @@
           },
           {
             "year": 2025,
-            "value": 9.2825
+            "value": 9.2825,
+            "exportSource": "USDA NASS (https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt)"
           },
           {
             "year": 2026,
             "value": 10.447,
-            "approximate": true
+            "approximate": true,
+            "exportSource": "USDA NASS (https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt)"
           }
         ]
       },
@@ -2789,12 +2797,14 @@
           },
           {
             "year": 2025,
-            "value": 81.215
+            "value": 81.215,
+            "exportSource": "USDA NASS (https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt)"
           },
           {
             "year": 2026,
             "value": 86.865,
-            "approximate": true
+            "approximate": true,
+            "exportSource": "USDA NASS (https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt)"
           }
         ]
       },
@@ -3059,12 +3069,14 @@
           },
           {
             "year": 2025,
-            "value": 45.488
+            "value": 45.488,
+            "exportSource": "USDA NASS (https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt)"
           },
           {
             "year": 2026,
             "value": 42.521,
-            "approximate": true
+            "approximate": true,
+            "exportSource": "USDA NASS (https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt)"
           }
         ]
       }
@@ -3789,6 +3801,514 @@
       {
         "year": 2026,
         "value": 3754.4
+      }
+    ],
+    "croplandBalance": [
+      {
+        "year": 1961,
+        "value": 14.3557
+      },
+      {
+        "year": 1962,
+        "value": 16.9587
+      },
+      {
+        "year": 1963,
+        "value": 17.8207
+      },
+      {
+        "year": 1964,
+        "value": 20.619
+      },
+      {
+        "year": 1965,
+        "value": 21.8806
+      },
+      {
+        "year": 1966,
+        "value": 26.1029
+      },
+      {
+        "year": 1967,
+        "value": 28.2792
+      },
+      {
+        "year": 1968,
+        "value": 28.262
+      },
+      {
+        "year": 1969,
+        "value": 29.234
+      },
+      {
+        "year": 1970,
+        "value": 33.4466
+      },
+      {
+        "year": 1971,
+        "value": 30.3379
+      },
+      {
+        "year": 1972,
+        "value": 32.1923
+      },
+      {
+        "year": 1973,
+        "value": 35.736
+      },
+      {
+        "year": 1974,
+        "value": 37.0302
+      },
+      {
+        "year": 1975,
+        "value": 39.1277
+      },
+      {
+        "year": 1976,
+        "value": 40.1395
+      },
+      {
+        "year": 1977,
+        "value": 37.2161
+      },
+      {
+        "year": 1978,
+        "value": 39.8402
+      },
+      {
+        "year": 1979,
+        "value": 40.1523
+      },
+      {
+        "year": 1980,
+        "value": 46.097
+      },
+      {
+        "year": 1981,
+        "value": 36.8201
+      },
+      {
+        "year": 1982,
+        "value": 30.7198
+      },
+      {
+        "year": 1983,
+        "value": 45.5248
+      },
+      {
+        "year": 1984,
+        "value": 39.8417
+      },
+      {
+        "year": 1985,
+        "value": 32.9672
+      },
+      {
+        "year": 1986,
+        "value": 35.2875
+      },
+      {
+        "year": 1987,
+        "value": 37.8188
+      },
+      {
+        "year": 1988,
+        "value": 44.9909
+      },
+      {
+        "year": 1989,
+        "value": 41.1742
+      },
+      {
+        "year": 1990,
+        "value": 38.8165
+      },
+      {
+        "year": 1991,
+        "value": 39.8435
+      },
+      {
+        "year": 1992,
+        "value": 34.5124
+      },
+      {
+        "year": 1993,
+        "value": 46.1035
+      },
+      {
+        "year": 1994,
+        "value": 35.7108
+      },
+      {
+        "year": 1995,
+        "value": 44.3575
+      },
+      {
+        "year": 1996,
+        "value": 40.9525
+      },
+      {
+        "year": 1997,
+        "value": 40.3299
+      },
+      {
+        "year": 1998,
+        "value": 41.2813
+      },
+      {
+        "year": 1999,
+        "value": 42.1832
+      },
+      {
+        "year": 2000,
+        "value": 38.6917
+      },
+      {
+        "year": 2001,
+        "value": 40.4615
+      },
+      {
+        "year": 2002,
+        "value": 44.8535
+      },
+      {
+        "year": 2003,
+        "value": 45.0595
+      },
+      {
+        "year": 2004,
+        "value": 37.5236
+      },
+      {
+        "year": 2005,
+        "value": 38.2364
+      },
+      {
+        "year": 2006,
+        "value": 46.7923
+      },
+      {
+        "year": 2007,
+        "value": 37.8441
+      },
+      {
+        "year": 2008,
+        "value": 36.3859
+      },
+      {
+        "year": 2009,
+        "value": 37.9961
+      },
+      {
+        "year": 2010,
+        "value": 41.3641
+      },
+      {
+        "year": 2011,
+        "value": 46.4375
+      },
+      {
+        "year": 2012,
+        "value": 48.2871
+      },
+      {
+        "year": 2013,
+        "value": 41.3151
+      },
+      {
+        "year": 2014,
+        "value": 37.9233
+      },
+      {
+        "year": 2015,
+        "value": 38.6909
+      },
+      {
+        "year": 2016,
+        "value": 30.761
+      },
+      {
+        "year": 2017,
+        "value": 37.228
+      },
+      {
+        "year": 2018,
+        "value": 37.39
+      },
+      {
+        "year": 2019,
+        "value": 39.1247
+      },
+      {
+        "year": 2020,
+        "value": 38.6694
+      },
+      {
+        "year": 2021,
+        "value": 34.764
+      },
+      {
+        "year": 2022,
+        "value": 41.6844
+      },
+      {
+        "year": 2023,
+        "value": 35.6041
+      }
+    ],
+    "croplandEfficiency": [
+      {
+        "year": 1961,
+        "value": 62.9419
+      },
+      {
+        "year": 1962,
+        "value": 59.349
+      },
+      {
+        "year": 1963,
+        "value": 59.0937
+      },
+      {
+        "year": 1964,
+        "value": 54.8222
+      },
+      {
+        "year": 1965,
+        "value": 56.1973
+      },
+      {
+        "year": 1966,
+        "value": 51.7154
+      },
+      {
+        "year": 1967,
+        "value": 51.5653
+      },
+      {
+        "year": 1968,
+        "value": 52.0228
+      },
+      {
+        "year": 1969,
+        "value": 50.2056
+      },
+      {
+        "year": 1970,
+        "value": 45.6995
+      },
+      {
+        "year": 1971,
+        "value": 51.6488
+      },
+      {
+        "year": 1972,
+        "value": 50.5968
+      },
+      {
+        "year": 1973,
+        "value": 50.1329
+      },
+      {
+        "year": 1974,
+        "value": 45.5242
+      },
+      {
+        "year": 1975,
+        "value": 48.3975
+      },
+      {
+        "year": 1976,
+        "value": 46.925
+      },
+      {
+        "year": 1977,
+        "value": 52.2043
+      },
+      {
+        "year": 1978,
+        "value": 50.574
+      },
+      {
+        "year": 1979,
+        "value": 53.8191
+      },
+      {
+        "year": 1980,
+        "value": 46.6345
+      },
+      {
+        "year": 1981,
+        "value": 56.4154
+      },
+      {
+        "year": 1982,
+        "value": 61.3733
+      },
+      {
+        "year": 1983,
+        "value": 43.0903
+      },
+      {
+        "year": 1984,
+        "value": 52.9423
+      },
+      {
+        "year": 1985,
+        "value": 59.655
+      },
+      {
+        "year": 1986,
+        "value": 55.5743
+      },
+      {
+        "year": 1987,
+        "value": 53.3692
+      },
+      {
+        "year": 1988,
+        "value": 43.4369
+      },
+      {
+        "year": 1989,
+        "value": 50.8952
+      },
+      {
+        "year": 1990,
+        "value": 54.2878
+      },
+      {
+        "year": 1991,
+        "value": 52.5884
+      },
+      {
+        "year": 1992,
+        "value": 59.7827
+      },
+      {
+        "year": 1993,
+        "value": 47.9092
+      },
+      {
+        "year": 1994,
+        "value": 60.8284
+      },
+      {
+        "year": 1995,
+        "value": 51.1979
+      },
+      {
+        "year": 1996,
+        "value": 56.5338
+      },
+      {
+        "year": 1997,
+        "value": 58.4471
+      },
+      {
+        "year": 1998,
+        "value": 58.3243
+      },
+      {
+        "year": 1999,
+        "value": 57.3055
+      },
+      {
+        "year": 2000,
+        "value": 59.9829
+      },
+      {
+        "year": 2001,
+        "value": 58.8163
+      },
+      {
+        "year": 2002,
+        "value": 54.7947
+      },
+      {
+        "year": 2003,
+        "value": 55.9905
+      },
+      {
+        "year": 2004,
+        "value": 64.2565
+      },
+      {
+        "year": 2005,
+        "value": 63.4375
+      },
+      {
+        "year": 2006,
+        "value": 58.2335
+      },
+      {
+        "year": 2007,
+        "value": 63.9481
+      },
+      {
+        "year": 2008,
+        "value": 65.4035
+      },
+      {
+        "year": 2009,
+        "value": 66.0035
+      },
+      {
+        "year": 2010,
+        "value": 64.1357
+      },
+      {
+        "year": 2011,
+        "value": 60.2864
+      },
+      {
+        "year": 2012,
+        "value": 59.0989
+      },
+      {
+        "year": 2013,
+        "value": 65.1015
+      },
+      {
+        "year": 2014,
+        "value": 68.8151
+      },
+      {
+        "year": 2015,
+        "value": 68.0687
+      },
+      {
+        "year": 2016,
+        "value": 75.0111
+      },
+      {
+        "year": 2017,
+        "value": 70.2531
+      },
+      {
+        "year": 2018,
+        "value": 70.2771
+      },
+      {
+        "year": 2019,
+        "value": 67.0521
+      },
+      {
+        "year": 2020,
+        "value": 69.1562
+      },
+      {
+        "year": 2021,
+        "value": 72.3868
+      },
+      {
+        "year": 2022,
+        "value": 67.2134
+      },
+      {
+        "year": 2023,
+        "value": 71.4314
       }
     ]
   },
@@ -16808,9 +17328,7 @@
           "value": 1.092
         }
       ],
-      "source": "https://www.ers.usda.gov/media/20820/table-1-indices-of-farm-outputs-inputs-and-total-factor-productivity-for-the-united-states-1948-2023.csv?v=90787",
-      "release": "2026-06-02",
-      "checked": "2026-10-17",
+      "source": "https://ers.usda.gov/media/20820/table-1-indices-of-farm-outputs-inputs-and-total-factor-productivity-for-the-united-states-1948-2023.csv",
       "units": "ERS total factor productivity index; 2015 = 1"
     },
     "intensityMetadata": {
@@ -16949,6 +17467,11 @@
           {
             "year": 2025,
             "value": 94.0
+          },
+          {
+            "year": 2026,
+            "value": 92,
+            "exportSource": "USDA NASS, June Acreage (https://esmis.nal.usda.gov/sites/default/release-files/795961/acrg0626.txt)"
           }
         ]
       },
@@ -17058,6 +17581,11 @@
           {
             "year": 2025,
             "value": 96.0
+          },
+          {
+            "year": 2026,
+            "value": 95,
+            "exportSource": "USDA NASS, June Acreage (https://esmis.nal.usda.gov/sites/default/release-files/795961/acrg0626.txt)"
           }
         ]
       },
@@ -17167,6 +17695,11 @@
           {
             "year": 2025,
             "value": 97.0
+          },
+          {
+            "year": 2026,
+            "value": 94,
+            "exportSource": "USDA NASS, June Acreage (https://esmis.nal.usda.gov/sites/default/release-files/795961/acrg0626.txt)"
           }
         ]
       }
@@ -19375,5 +19908,36 @@
       }
     ]
   },
-  "export_created_at": "2026-11-16T20:58:23+00:00"
+  "export_created_at": "2026-11-16T20:58:23+00:00",
+  "sourceUpdates": {
+    "productivity": {
+      "source": "https://ers.usda.gov/media/20820/table-1-indices-of-farm-outputs-inputs-and-total-factor-productivity-for-the-united-states-1948-2023.csv",
+      "through": 2023
+    },
+    "geAdoption": {
+      "source": "https://ers.usda.gov/media/5685/genetically-engineered-varieties-of-corn-upland-cotton-and-soybeans-by-state-and-for-the-united-states-2000-25.xlsx",
+      "through": 2026,
+      "nassReleases": {
+        "2026": "https://esmis.nal.usda.gov/sites/default/release-files/795961/acrg0626.txt"
+      }
+    },
+    "croplandNitrogen": {
+      "source": "https://bulks-faostat.fao.org/production/Environment_Cropland_nutrient_budget_E_All_Data_(Normalized).zip",
+      "through": 2023
+    },
+    "gulfHypoxia": {
+      "source": "https://oceanservice.noaa.gov/hazards/hypoxia/",
+      "through": 2026
+    },
+    "cropProduction": {
+      "source": "https://esmis.nal.usda.gov/publication/crop-production",
+      "through": 2026,
+      "intensityThrough": 2025,
+      "latestMonthlyRelease": [
+        2026,
+        11
+      ]
+    }
+  },
+  "sourceCheckDate": "2026-11-28"
 }
